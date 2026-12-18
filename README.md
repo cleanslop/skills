@@ -67,6 +67,7 @@ For other clients, see <https://cleanslop.com/mcp>.
 | `scan_wait` | Waits for a running scan, with an ETA and a hint for when to check again. |
 | `scan_status` | Returns a scan's current status without waiting. |
 | `report_get` | Reads the report in pages, worst first, optionally compared with an earlier scan. |
+| `scan_share` | Creates a 24-hour public read-only link to a finished report after the human confirms. |
 | `promo_redeem` | Redeems a promo code the human gives it for free scans. |
 | `send_feedback` | Sends the human's feedback to the CleanSlop team, such as a finding they say is wrong. |
 | `feedback_replies` | Shows the team's replies to that feedback. |
@@ -94,13 +95,13 @@ For Cursor and Codex, `npx -y @cleanslop/cli@latest setup` installs the same ski
 ## What it runs and sends
 
 - **Scans of pushed code (GitHub sign-in).** For a clean commit that is pushed to github.com, the plugin sends the repository URL, commit and branch to CleanSlop, and CleanSlop reads the code from GitHub through its read-only GitHub App, as committed. Your local files are not sent.
-- **The CleanSlop CLI, when MCP can't do the job:** when the server isn't connected, to sign in with Stripe Link, or to scan local files. The skill then runs `npx -y @cleanslop/cli@latest`, the open-source CLI published from [cleanslop/cli](https://github.com/cleanslop/cli) to npm with provenance. It stores its token in `~/.config/cleanslop/credentials.json` (mode `0600`) and never prints it.
+- **The CleanSlop CLI, when MCP can't do the job:** when the server isn't connected, to sign in with Stripe Link or Google, or to scan local files. The skill then runs `npx -y @cleanslop/cli@latest`, the open-source CLI published from [cleanslop/cli](https://github.com/cleanslop/cli) to npm with provenance. It stores its token in `~/.config/cleanslop/credentials.json` (mode `0600`) and never prints it.
 - **Local files with a GitHub sign-in, only if you choose to.** When there are uncommitted or unpushed changes, or the repository isn't on GitHub, the CLI asks you first. Only if you pick "Scan local files" does it pack the working tree and upload it to CleanSlop.
-- **Local files with a Stripe Link sign-in, on every scan.** A Link sign-in scans by upload: every scan packs the working tree and uploads it to CleanSlop without asking first.
+- **Local files with a Stripe Link or Google sign-in.** A Link-only or Google account (no GitHub) scans by upload: every scan packs the working tree and uploads it to CleanSlop without asking first. A GitHub account that later signed in with Link still scans pushed GitHub commits by default; upload is opt-in (`--upload`, or when the folder isn't on GitHub).
 - **What an upload contains.** The files git tracks or would track, except `.env` files, keys and credential files, which never leave your machine. `cleanslop scan --dry-run` lists the files before anything goes up. Uploads are not used for training.
-- **Payments, only with your approval.** Claude never approves or pays. With a GitHub sign-in, you buy scan credits or a plan on cleanslop.com, and Claude only passes on the checkout link. With a Stripe Link sign-in, you approve every payment in your Link app.
+- **Payments, only with your approval.** Claude never approves or pays. With a GitHub sign-in, you buy scan credits or a plan on cleanslop.com, and Claude only passes on the checkout link. With a Stripe Link sign-in, you approve payments in your Link app (or on cleanslop.com via an emailed `cleanslop billing` sign-in link). With a Google sign-in, `cleanslop billing` emails a sign-in link to your Google address so you can buy credits or manage a plan on cleanslop.com.
 
-Reports are private to your CleanSlop account.
+Reports are private to your CleanSlop account unless you create a share link. Anyone with the link can read the report for 24 hours.
 
 ## Links
 
